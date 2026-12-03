@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แดชบอร์ดความมั่งคั่งและแผนภาษีส่วนบุคคล | คุณพันธุ์สยาม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js for premium analytical visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --border-focus: #0d9488;
+      --ink: #0f172a;
+      --muted: #64748b;
+      
+      /* Theme color: Premium Emerald & Teal representing Wealth & Trust */
+      --brand: #0f766e;
+      --brand-hover: #115e59;
+      --brand-soft: #f0fdfa;
+      --brand-ink: #ffffff;
+      
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.05), 0 10px 15px -3px rgba(15, 23, 42, 0.03);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* Layout & Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .profile-summary-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      border: 2px solid #99f6e4;
+    }
+
+    .title-area h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .title-area p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tabs Navigation */
+    .nav-tabs-wrapper {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 81px;
+      z-index: 90;
+    }
+
+    .nav-tabs {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 var(--space-6);
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none; /* Firefox */
+      gap: var(--space-2);
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none; /* Safari & Chrome */
+    }
+
+    .tab-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: var(--space-4) var(--space-3);
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      color: var(--brand);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--brand);
+      border-radius: 99px 99px 0 0;
+    }
+
+    /* Container styles */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .grid-2-1 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--space-6);
+    }
+
+    .grid-1-1 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2-1, .grid-1-1 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Styling */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-title-group {
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4) var(--space-6);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 120px;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+    }
+
+    .kpi-card.net-worth::before { background: var(--brand); }
+    .kpi-card.assets::before { background: var(--success); }
+    .kpi-card.liabilities::before { background: var(--danger); }
+    .kpi-card.liquid::before { background: var(--accent); }
+
+    .kpi-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-icon {
+      font-size: 18px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin: var(--space-2) 0;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-desc {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Interactive inputs & forms */
+    .form-group {
+      margin-bottom: var(--space-4);
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    /* Button styles */
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Table styles */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 12px var(--space-4);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px var(--space-4);
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background: #fafbfd;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .num-font {
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+    }
+
+    /* Dynamic badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-neutral { background: var(--surface-subtle); color: var(--muted); }
+
+    /* Custom styles for Insurance Cards */
+    .ins-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .ins-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .ins-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .ins-policy-no {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    .ins-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ins-holder {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ins-detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .ins-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .ins-cash-val {
+      background: var(--brand-soft);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      margin-top: var(--space-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    /* Chart wrappers */
+    .chart-wrapper {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* Tax Scenario Tool */
+    .tax-box {
+      background: var(--brand-soft);
+      border: 1px solid #ccfbf1;
+      border-radius: var(--radius);
+      padding: var(--space-4);
+    }
+
+    .range-slider-wrap {
+      margin: var(--space-4) 0;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border);
+      outline: none;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brand);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .quick-alert {
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-top: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .quick-alert-success { background: var(--success-soft); color: var(--success); }
+    .quick-alert-warning { background: var(--warning-soft); color: var(--warning); }
+
+    /* Modal dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: modalSlideUp 0.2s ease-out;
+    }
+
+    @keyframes modalSlideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: var(--space-6);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    /* Helper styles for editing */
+    .editable-input {
+      border: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+    }
+
+    .editable-input:hover {
+      border-color: var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .editable-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="profile-summary-header">
+        <div class="avatar">พส</div>
+        <div class="title-area">
+          <h1>พอร์ตความมั่งคั่งและแผนภาษีประจำปี 2569</h1>
+          <p>ข้อมูลบูรณาการของ <strong>คุณพันธุ์สยาม ห้วยแก้ว</strong> (อายุ 45 ปี | เกษียณราชการอายุ 70 ปี | บุตร 8 และ 5 ขวบ)</p>
+        </div>
+      </div>
+      <div>
+        <span class="badge badge-success" style="font-size: 12px; padding: 6px 12px;">
+          🟢 ปลอดหนี้สินบัตรเครดิต 100%
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs-wrapper">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="wealth-overview">
+        📊 สรุปความมั่งคั่ง & สัดส่วนพอร์ต
+      </button>
+      <button class="tab-btn" data-tab="tax-planner">
+        💵 คำนวณสิทธิ์ลดหย่อนภาษี & งบปี 2569
+      </button>
+      <button class="tab-btn" data-tab="insurance-port">
+        🛡️ ความคุ้มครองกรมธรรม์ (AIA 8 ฉบับ)
+      </button>
+      <button class="tab-btn" data-tab="investment-allocation">
+        🌍 การจัดสรรพอร์ตการลงทุน (In vs Out)
+      </button>
+      <button class="tab-btn" data-tab="full-ledger">
+        📂 สมุดบัญชีทรัพย์สินทั้งหมด
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- TAB 1: Wealth Overview -->
+    <div id="wealth-overview" class="tab-panel active">
+      <!-- KPI Row -->
+      <div class="grid-4" style="margin-bottom: var(--space-6);">
+        <div class="kpi-card net-worth">
+          <div class="kpi-meta">
+            <span class="kpi-label">ความมั่งคั่งสุทธิ (Net Worth)</span>
+            <span class="kpi-icon">💎</span>
+          </div>
+          <div class="kpi-value" id="valNetWorth">฿5,715,168.73</div>
+          <div class="kpi-desc">ความมั่งคั่งหลังหักหนี้สินคงค้างทั้งหมด</div>
+        </div>
+
+        <div class="kpi-card assets">
+          <div class="kpi-meta">
+            <span class="kpi-label">สินทรัพย์รวม (Total Assets)</span>
+            <span class="kpi-icon">📈</span>
+          </div>
+          <div class="kpi-value" id="valTotalAssets">฿5,715,168.73</div>
+          <div class="kpi-desc" id="descTotalAssets">เงินฝาก + กองทุน + กบข. + เวนคืนประกัน</div>
+        </div>
+
+        <div class="kpi-card liabilities">
+          <div class="kpi-meta">
+            <span class="kpi-label">หนี้สินรวม (Total Liabilities)</span>
+            <span class="kpi-icon">📉</span>
+          </div>
+          <div class="kpi-value" id="valTotalLiabilities">฿0.00</div>
+          <div class="kpi-desc">ยอดบัตรเครดิต BBL คงเหลือ ชำระครบเต็มจำนวน</div>
+        </div>
+
+        <div class="kpi-card liquid">
+          <div class="kpi-meta">
+            <span class="kpi-label">สภาพคล่องรวม (Liquid Assets)</span>
+            <span class="kpi-icon">⚡</span>
+          </div>
+          <div class="kpi-value" id="valLiquidAssets">฿1,649,129.18</div>
+          <div class="kpi-desc">เงินฝากออมทรัพย์ + ประกันกึ่งลงทุน + กองทุนเปิดทั่วไป</div>
+        </div>
+      </div>
+
+      <!-- Charts & Income Summary -->
+      <div class="grid-2-1">
+        <!-- Main Asset Distribution Chart -->
+        <div class="card">
+          <div class="card-title-group">
+            <div>
+              <h2 class="card-title">สัดส่วนพอร์ตสินทรัพย์สะสม ณ ปัจจุบัน</h2>
+              <p class="card-subtitle">จำแนกตามประเภทและสถาบันผู้ดูแลสินทรัพย์</p>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="assetCategoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Income & Cash Flow Summary -->
+        <div class="card">
+          <div class="card-title-group">
+            <div>
+              <h2 class="card-title">กระแสเงินสดรายเดือน (Nov 2026)</h2>
+              <p class="card-subtitle">สลิปเงินเดือนจริงจากศาลอุทธรณ์</p>
+            </div>
+          </div>
+          <table class="data-table" style="font-size: 13px;">
+            <tbody>
+              <tr>
+                <td><strong>เงินเดือนพื้นฐาน</strong></td>
+                <td class="text-right num-font">฿76,800.00</td>
+              </tr>
+              <tr>
+                <td>เงินประจำตำแหน่ง</td>
+                <td class="text-right num-font">฿41,500.00</td>
+              </tr>
+              <tr>
+                <td>ค่าตอบแทนรถประจำตำแหน่ง</td>
+                <td class="text-right num-font">฿25,400.00</td>
+              </tr>
+              <tr style="border-top: 2px solid var(--border);">
+                <td><strong>รายรับรวมต่อเดือน</strong></td>
+                <td class="text-right num-font" style="color: var(--success); font-weight: 700;">฿143,700.00</td>
+              </tr>
+              <tr>
+                <td>หักออม กบข. (18% เต็มสิทธิ์)</td>
+                <td class="text-right num-font" style="color: var(--warning);">-฿13,824.00</td>
+              </tr>
+              <tr>
+                <td>หักฝากสหกรณ์ศาลฯ</td>
+                <td class="text-right num-font" style="color: var(--warning);">-฿7,000.00</td>
+              </tr>
+              <tr>
+                <td>หักภาษีเงินได้ ณ ที่จ่าย</td>
+                <td class="text-right num-font">-฿4,697.00</td>
+              </tr>
+              <tr style="background: var(--brand-soft); font-weight: 700;">
+                <td><strong>กระแสเงินสดสุทธิคงเหลือ</strong></td>
+                <td class="text-right num-font" style="color: var(--brand);">฿118,179.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="quick-alert quick-alert-success" style="margin-top: 12px; font-size: 11px;">
+            ℹ️ มีเงินออมหักอัตโนมัติจากสลิปเดือนละ <strong>฿20,824.00</strong> (ช่วยวินัยการเงินเชิงรุก)
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Tips & Real-Estate Alternative Assets -->
+      <div class="card" style="margin-top: var(--space-6);">
+        <h2 class="card-title" style="margin-bottom: var(--space-4);">🏡 สินทรัพย์ส่วนตัว / สินทรัพย์ทางเลือก (ระบุในระบบเพื่อสะสมยอด)</h2>
+        <p class="card-subtitle" style="margin-bottom: var(--space-4);">คุณมี บ้าน, รถยนต์ และ อาวุธปืน 1 กระบอก ซึ่งยังไม่ได้ระบุมูลค่าในรายงาน สามารถเปิดแก้ไขมูลค่าตรงนี้ได้ทันที:</p>
+        
+        <div class="grid-4">
+          <div class="card" style="box-shadow: none; border: 1px solid var(--border); background: var(--bg); padding: var(--space-3);">
+            <div style="font-size: 12px; font-weight: 700;">🏠 มูลค่าบ้านและที่ดิน</div>
+            <input type="number" class="input-control num-font" id="assetInputHouse" value="0" step="100000" style="margin-top: 6px;" onchange="updateAlternativeAssets()">
+          </div>
+          <div class="card" style="box-shadow: none; border: 1px solid var(--border); background: var(--bg); padding: var(--space-3);">
+            <div style="font-size: 12px; font-weight: 700;">🚗 มูลค่ารถยนต์ส่วนตัว</div>
+            <input type="number" class="input-control num-font" id="assetInputCar" value="0" step="50000" style="margin-top: 6px;" onchange="updateAlternativeAssets()">
+          </div>
+          <div class="card" style="box-shadow: none; border: 1px solid var(--border); background: var(--bg); padding: var(--space-3);">
+            <div style="font-size: 12px; font-weight: 700;">🔫 มูลค่าปืนประดับทะเบียน</div>
+            <input type="number" class="input-control num-font" id="assetInputGun" value="0" step="5000" style="margin-top: 6px;" onchange="updateAlternativeAssets()">
+          </div>
+          <div class="card" style="box-shadow: none; border: 1px solid var(--border); background: var(--success-soft); border-color: #bbf7d0; padding: var(--space-3); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--success);">รวมความมั่งคั่งใหม่เมื่อรวมสินทรัพย์ถาวร:</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--success); margin-top: 4px;" id="valNewNetWorthCombined">฿5,715,168.73</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Tax Planner -->
+    <div id="tax-planner" class="tab-panel">
+      <div class="grid-2-1">
+        <!-- Dynamic Tax Calculator -->
+        <div class="card">
+          <div class="card-title-group">
+            <div>
+              <h2 class="card-title">คำนวณฐานภาษีประจำปี 2569 (ประมาณการ)</h2>
+              <p class="card-subtitle">วิเคราะห์จากรายรับปีละ ฿1,724,400 ( Nov 2026 slip extrapolated )</p>
+            </div>
+            <span class="badge badge-accent">สิทธิ์ลดหย่อน 2569</span>
+          </div>
+
+          <table class="data-table" style="font-size: 13px; margin-bottom: var(--space-4);">
+            <tbody>
+              <tr>
+                <td><strong>เงินได้พึงประเมินต่อปี (40/1 + 40/6)</strong></td>
+                <td class="text-right num-font" style="font-weight: 700;">฿1,724,400.00</td>
+              </tr>
+              <tr>
+                <td>หักค่าใช้จ่ายพื้นฐาน (สูงสุด ฿100,000)</td>
+                <td class="text-right num-font">-฿100,000.00</td>
+              </tr>
+              <tr>
+                <td>หักลดหย่อนส่วนตัว</td>
+                <td class="text-right num-font">-฿60,000.00</td>
+              </tr>
+              <tr>
+                <td>หักลดหย่อนบุตร 2 คน (8 และ 5 ขวบ)</td>
+                <td class="text-right num-font">-฿60,000.00</td>
+              </tr>
+              <tr>
+                <td>หักลดหย่อนสะสมกองทุน กบข. ประจำปี (18% เต็มพิกัด)</td>
+                <td class="text-right num-font" id="taxGpfDeduction">-฿165,888.00</td>
+              </tr>
+              <tr>
+                <td>หักลดหย่อนประกันชีวิตและประกันสุขภาพทั่วไป</td>
+                <td class="text-right num-font">-฿100,000.00</td>
+              </tr>
+              <tr>
+                <td>หัก RMF กองทุนภาษีที่ซื้อไปแล้ว</td>
+                <td class="text-right num-font">-฿150,000.00</td>
+              </tr>
+              <tr>
+                <td>เงินบริจาคสนับสนุนโรงเรียน (หักได้ 2 เท่าสูงสุด ฿10,000)</td>
+                <td class="text-right num-font">-฿20,000.00</td>
+              </tr>
+              <tr style="background: var(--surface-subtle); font-weight: 700;">
+                <td><strong>เงินได้สุทธิเบื้องต้น (ก่อนลงทุนเพิ่ม)</strong></td>
+                <td class="text-right num-font" id="valTaxableIncomeBefore">฿1,068,512.00</td>
+              </tr>
+              <tr style="background: var(--warning-soft); color: var(--warning);">
+                <td>ฐานภาษีสูงสุดที่ตกอยู่ (สูงสุด 20% - 25%)</td>
+                <td class="text-right font-weight-bold" id="valTaxBracket">ฐานภาษี 20% (กำลังหลุดไป 25%)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="tax-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong>🎯 จำลองซื้อกองทุนลดหย่อนภาษี Thai ESG เพิ่มเติมในปีนี้</strong>
+              <span id="taxEsgBadge" class="badge badge-success">฿0</span>
+            </div>
+            
+            <div class="range-slider-wrap">
+              <input type="range" min="0" max="190000" step="5000" value="190000" class="range-slider" id="sliderThaiEsg" oninput="calculateTaxScenario()">
+              <div class="slider-labels">
+                <span>฿0</span>
+                <span>฿50,000</span>
+                <span>฿100,000</span>
+                <span>฿150,000</span>
+                <span>฿190,000 (งบเต็มที่เหลือ)</span>
+              </div>
+            </div>
+
+            <div style="font-size: 13px;">
+              สิทธิลดหย่อน Thai ESG พิเศษ 30% ของเงินได้ (ปีนี้คุณมีสิทธิ์สูงสุด ฿300,000 ถือครองเพียง <strong>5 ปีเต็ม</strong>)
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Tax Results -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h2 class="card-title" style="margin-bottom: var(--space-4);">📊 ผลลัพธ์ภาษีและการตอบโจทย์</h2>
+            
+            <div style="background: var(--bg); padding: var(--space-4); border-radius: var(--radius); margin-bottom: var(--space-4);">
+              <div style="font-size: 12px; color: var(--muted); font-weight: 600;">ภาษีสะสมหัก ณ ที่จ่ายรวมทั้งปี:</div>
+              <div class="num-font" style="font-size: 20px; font-weight: 700; color: var(--ink);">฿66,003.00</div>
+            </div>
+
+            <div style="background: var(--bg); padding: var(--space-4); border-radius: var(--radius); margin-bottom: var(--space-4);">
+              <div style="font-size: 12px; color: var(--muted); font-weight: 600;">ประมาณการภาษีประจำปีที่ต้องชำระจริง:</div>
+              <div class="num-font" id="valEstimatedTaxToPay" style="font-size: 24px; font-weight: 800; color: var(--danger);">฿53,928.00</div>
+              <div id="valTaxSavingsLabel" style="font-size: 12px; color: var(--success); font-weight: 700; margin-top: 4px;">ประหยัดเพิ่มได้อีก: ฿38,000.00</div>
+            </div>
+
+            <div id="taxFinalActionCard" class="quick-alert quick-alert-success">
+              🎉 <strong>ได้คืนเงินภาษี: ฿5,923.00</strong>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;">
+            💡 <strong>คำแนะนำทางการเงิน:</strong> ควรใช้โควตาเต็ม <strong>฿190,000</strong> ซื้อกองทุน Thai ESG เนื่องจากกำหนดโฮลด์เงินสั้นเพียง 5 ปี วันชนวัน และตรงเป้าหมายทุนเรียนต่อลูกคนโตเข้า ม.1 พอดี!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Insurance Port -->
+    <div id="insurance-port" class="tab-panel">
+      <!-- Insurance Summary Header -->
+      <div class="grid-4" style="margin-bottom: var(--space-6);">
+        <div class="kpi-card" style="border-left: 4px solid var(--brand);">
+          <div class="kpi-label">ทุนประกันชีวิตรวม (Life Protection)</div>
+          <div class="kpi-value" style="color: var(--brand);">฿11,900,000.00</div>
+          <div class="kpi-desc">AIA ยูนิตลิงค์ 10 ล้าน + ประกันชีวิตทั่วไป 1.9 ล้าน</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--danger);">
+          <div class="kpi-label">ความคุ้มครองโรคร้ายแรง/มะเร็ง</div>
+          <div class="kpi-value" style="color: var(--danger);">฿4,500,000.00</div>
+          <div class="kpi-desc">คุ้มครองค่ารักษากลุ่มมะเร็งและโรคร้ายแรง</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--accent);">
+          <div class="kpi-label">มูลค่าเวนคืนรวมสะสม (Cash Surrender)</div>
+          <div class="kpi-value" style="color: var(--accent);">฿871,043.81</div>
+          <div class="kpi-desc">รวมยอดเวนคืนของตนเอง + ยอดรับซื้อคืน Unit-Linked</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--success);">
+          <div class="kpi-label">ค่าชดเชยรายวัน / ค่าห้องพักรักษา</div>
+          <div class="kpi-value" style="color: var(--success);">฿3,500 / วัน</div>
+          <div class="kpi-desc">ครอบคลุมประกันสุขภาพตนเองและบุตรผู้เยาว์</div>
+        </div>
+      </div>
+
+      <!-- Active Policies Grid -->
+      <div class="card-title-group">
+        <div>
+          <h2 class="card-title">รายละเอียดกรมธรรม์ AIA รวม 8 ฉบับ</h2>
+          <p class="card-subtitle">ข้อมูลอัปเดตสแกนโดยตรงจากสลิปเอกสาร AIA</p>
+        </div>
+      </div>
+
+      <div class="ins-grid" id="insurancePoliciesList">
+        <!-- Generated Dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- TAB 4: Investment Allocation -->
+    <div id="investment-allocation" class="tab-panel">
+      <div class="grid-2-1">
+        <!-- Asset Geography & Type -->
+        <div class="card">
+          <div class="card-title-group">
+            <div>
+              <h2 class="card-title">การกระจายความเสี่ยงพอร์ตลงทุนข้ามพรมแดน</h2>
+              <p class="card-subtitle">เปรียบเทียบสัดส่วนสินทรัพย์ในประเทศและต่างประเทศ</p>
+            </div>
+          </div>
+          <div class="chart-wrapper" style="height: 250px;">
+            <canvas id="geographyChart"></canvas>
+          </div>
+          <div style="margin-top: 12px; font-size: 13px; color: var(--muted);">
+            💡 <strong>การสับเปลี่ยนกองทุนที่แนะนำ:</strong> พอร์ตปัจจุบันกระจุกตัวอยู่ในพอร์ตสหรัฐฯ (B-USALPHA) และแผนหุ้นต่างประเทศของ กบข. รวมกันสูงถึง <strong>฿2.44 ล้านบาท</strong> (ความเสี่ยงอุตสาหกรรมเทคโนโลยีสหรัฐฯ สูง) ดังนั้นโควตาเงินลงทุนปีปัจจุบันไม่แนะนำให้ซื้อสินทรัพย์กลุ่มสหรัฐเพิ่ม แต่ควรซื้อ <strong>Thai ESG</strong> เพื่อเกลี่ยพอร์ตกลับมายังตราสารหนี้และทุนไทยยั่งยืนเพื่อกระจายความเสี่ยง
+          </div>
+        </div>
+
+        <!-- Asset Classes Detail -->
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h2 class="card-title" style="margin-bottom: var(--space-4);">📊 จำแนกตามประเภทหลักทรัพย์ลงทุน</h2>
+            
+            <div class="table-container">
+              <table class="data-table" style="font-size: 13px;">
+                <thead>
+                  <tr>
+                    <th>กลุ่มสินทรัพย์</th>
+                    <th class="text-right">มูลค่ารวม</th>
+                    <th class="text-right">สัดส่วน %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ตราสารทุน (Equities)</strong></td>
+                    <td class="num-font text-right" style="color: var(--success); font-weight: 600;">฿2,369,726.71</td>
+                    <td class="num-font text-right">41.5%</td>
+                  </tr>
+                  <tr>
+                    <td>- พอร์ตหุ้นและ กบข. ต่างประเทศ</td>
+                    <td class="num-font text-right">฿1,356,457.18</td>
+                    <td class="num-font text-right">23.7%</td>
+                  </tr>
+                  <tr>
+                    <td>- กองทุน US-Alpha + หุ้นสหกรณ์</td>
+                    <td class="num-font text-right">฿1,013,269.53</td>
+                    <td class="num-font text-right">17.7%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ตราสารหนี้ / สภาพคล่อง</strong></td>
+                    <td class="num-font text-right" style="color: var(--accent); font-weight: 600;">฿2,908,642.77</td>
+                    <td class="num-font text-right">50.9%</td>
+                  </tr>
+                  <tr>
+                    <td>- เงินฝากสหกรณ์และ BBL</td>
+                    <td class="num-font text-right">฿1,175,842.32</td>
+                    <td class="num-font text-right">20.6%</td>
+                  </tr>
+                  <tr>
+                    <td>- กบข. ตราสารหนี้ + กองทุนตราสารหนี้</td>
+                    <td class="num-font text-right">฿1,732,800.45</td>
+                    <td class="num-font text-right">30.3%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>สินทรัพย์ทางเลือก (ทองคำ)</strong></td>
+                    <td class="num-font text-right" style="color: var(--warning); font-weight: 600;">฿163,349.53</td>
+                    <td class="num-font text-right">2.9%</td>
+                  </tr>
+                  <tr style="background: var(--brand-soft); font-weight: 700;">
+                    <td>รวมทั้งสิ้น</td>
+                    <td class="num-font text-right" style="color: var(--brand);">฿5,715,168.73</td>
+                    <td class="num-font text-right">100%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Full Ledger -->
+    <div id="full-ledger" class="tab-panel">
+      <div class="card">
+        <div class="card-title-group">
+          <div>
+            <h2 class="card-title">📂 รายการสมุดบัญชีทรัพย์สินและหนี้สินเชิงลึก</h2>
+            <p class="card-subtitle">สามารถคลิกแก้ไขตัวเลขในคอลัมน์ "มูลค่า (บาท)" หรือเปลี่ยนหมายเหตุได้ทันที ระบบจะเซฟพอร์ตลงเบราว์เซอร์อัตโนมัติ</p>
+          </div>
+          <div style="display: flex; gap: var(--space-2);">
+            <button class="btn btn-secondary" onclick="openImportModal()">📥 นำเข้า/วางข้อมูลด่วน</button>
+            <button class="btn btn-primary" onclick="openAddAssetModal()">+ เพิ่มรายการทรัพย์สินใหม่</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table" id="fullLedgerTable">
+            <thead>
+              <tr>
+                <th>สถาบัน / แหล่งที่มา</th>
+                <th>ประเภท</th>
+                <th>ชื่อรายการบัญชี</th>
+                <th>หมายเหตุ / รายละเอียดหน่วยลงทุน</th>
+                <th class="text-right" style="width: 200px;">มูลค่า (บาท)</th>
+                <th style="width: 60px; text-align: center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody">
+              <!-- Dynamically Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 style="font-weight: 700; font-size: 16px;">📥 นำเข้าข้อมูลยอดบัญชีอย่างรวดเร็ว (Smart Paste)</h3>
+        <button class="btn btn-secondary" onclick="closeImportModal()" style="padding: 4px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: var(--space-3);">
+          คัดลอกและวางข้อความจากใบสรุปยอดของคุณ คั่นด้วยเครื่องหมายจุลภาค <code>,</code> หรือ Tab โดยมีรูปแบบ:<br>
+          <code>คำสำคัญที่จับคู่รายการเดิม, มูลค่าตัวเลข, หมายเหตุสะสม (ไม่จำเป็น)</code>
+        </p>
+        <textarea id="importTextarea" class="input-control" rows="8" placeholder="เช่น:
+BBLสะสมทรัพย์, 485200.00
+สหกรณ์ศาลออมพิเศษ, 714957.81
+พอร์ตหุ้นตลาดหลักทรัพย์, 324200.00" style="font-family: monospace; font-size: 13px;"></textarea>
+        <div id="importFeedback" style="margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--brand);"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeImportModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="processSmartImport()">ประมวลผลและอัปเดตยอด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Asset Modal -->
+  <div class="modal-backdrop" id="addAssetModal" role="dialog" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 style="font-weight: 700; font-size: 16px;">➕ เพิ่มรายการทรัพย์สินหรือหนี้สินใหม่</h3>
+        <button class="btn btn-secondary" onclick="closeAddAssetModal()" style="padding: 4px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="addAssetForm">
+          <div class="form-group">
+            <label for="newSource">สถาบัน / แหล่งที่มา</label>
+            <input type="text" id="newSource" class="input-control" placeholder="เช่น ธนาคารกรุงไทย, สหกรณ์, ทรัพย์สินส่วนตัว" required>
+          </div>
+          <div class="form-group">
+            <label for="newType">ประเภทรายการ</label>
+            <select id="newType" class="input-control">
+              <option value="เงินฝากและเงินสด">เงินฝากและเงินสด</option>
+              <option value="พอร์ตกองทุนรวมทั่วไป">พอร์ตกองทุนรวมทั่วไป</option>
+              <option value="กองทุนลดหย่อนภาษี">กองทุนลดหย่อนภาษี</option>
+              <option value="สินทรัพย์ประกันชีวิต/Unit-Linked">สินทรัพย์ประกันชีวิต/Unit-Linked</option>
+              <option value="หุ้นและสิทธิ์สมาคม">หุ้นและสิทธิ์สมาคม</option>
+              <option value="หนี้สินและบัตรเครดิต">หนี้สินและบัตรเครดิต</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newName">ชื่อรายการบัญชี</label>
+            <input type="text" id="newName" class="input-control" placeholder="เช่น บัญชีออมทรัพย์ปันน้ำใจ, ทองคำแท่งสะสม" required>
+          </div>
+          <div class="form-group">
+            <label for="newNote">หมายเหตุ / เลขบัญชี / หน่วยลงทุน</label>
+            <input type="text" id="newNote" class="input-control" placeholder="ระบุตามที่สะดวก">
+          </div>
+          <div class="form-group">
+            <label for="newAmount">มูลค่าปัจจุบัน (บาท)</label>
+            <input type="number" id="newAmount" class="input-control num-font" placeholder="0.00" step="any" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddAssetModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="submitAddAssetForm()">ยืนยันบันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Real-estate and alternative asset state (starts at 0 as pre-stated initial, users can input)
+    let altHouse = 0;
+    let altCar = 0;
+    let altGun = 0;
+
+    // Real and structured data populated strictly from the transcripts and uploaded images
+    let ledgerItems = [
+      // 1. Deposits & Cash
+      { id: 'bbl-savings', source: 'ธนาคารกรุงเทพ (BBL)', type: 'เงินฝากและเงินสด', name: 'บัญชีออมทรัพย์ BBL (087-7-452441)', note: 'สรุปยอด ณ 03 ธ.ค. 2569', amount: 451463.52 },
+      { id: 'coop-savings', source: 'สหกรณ์ศาลอุทธรณ์', type: 'เงินฝากและเงินสด', name: 'บัญชีออมทรัพย์ (11-19039-2)', note: 'สรุปยอด ณ 03 ธ.ค. 2569', amount: 9420.99 },
+      { id: 'coop-special-savings', source: 'สหกรณ์ศาลอุทธรณ์', type: 'เงินฝากและเงินสด', name: 'บัญชีฝากออมทรัพย์พิเศษ (15-05000-4)', note: 'สรุปยอด ณ 03 ธ.ค. 2569 (ดอกเบี้ยสะสม ฿8,326.72)', amount: 714957.81 },
+      
+      // 2. Co-op shares
+      { id: 'coop-shares', source: 'สหกรณ์ศาลอุทธรณ์', type: 'หุ้นและสิทธิ์สมาคม', name: 'ทุนเรือนหุ้นสหกรณ์', note: 'งวดที่ 179 ส่งรายเดือนๆ ละ ฿2,000', amount: 324200.00 },
+
+      // 3. BBLAM Mutual Funds General
+      { id: 'bbl-fund-gov', source: 'บลจ.บัวหลวง (BBLAM)', type: 'พอร์ตกองทุนรวมทั่วไป', name: 'บัวหลวงตราสารหนี้ภาครัฐ', note: 'ยอดคงเหลือ 160.9803 หน่วย', amount: 11913.59 },
+      { id: 'bbl-fund-usalpha', source: 'บลจ.บัวหลวง (BBLAM)', type: 'พอร์ตกองทุนรวมทั่วไป', name: 'บัวหลวงยูเอสอัลฟ่า (B-USALPHA)', note: 'ยอดคงเหลือ 12,481.3356 หน่วย', amount: 116244.92 },
+
+      // 4. BBLAM Mutual Funds Tax Deduction
+      { id: 'bbl-fund-thaiesg', source: 'บลจ.บัวหลวง (BBLAM)', type: 'กองทุนลดหย่อนภาษี', name: 'บัวหลวงตราสารภาครัฐไทยเพื่อความยั่งยืน (B-SIP-ThaiESG)', note: 'ยอดซื้อปีที่แล้ว (สะสมสิทธิ์ ฿195,596.00)', amount: 195596.00 },
+      { id: 'bbl-fund-rmf-fixed', source: 'บลจ.บัวหลวง (BBLAM)', type: 'กองทุนลดหย่อนภาษี', name: 'บัวหลวงตราสารหนี้เพื่อการเลี้ยงชีพ (B-IRMF)', note: 'ยอดคงเหลือ 0.6932 หน่วย (พอร์ตรวมตกค้าง)', amount: 11.54 },
+      { id: 'bbl-fund-rmf-usalpha', source: 'บลจ.บัวหลวง (BBLAM)', type: 'กองทุนลดหย่อนภาษี', name: 'บัวหลวงยูเอสอัลฟ่าเพื่อการเลี้ยงชีพ (B-USALPHARMF)', note: 'ยอดคงเหลือ 44,934.4064 หน่วย', amount: 504959.38 },
+      { id: 'bbl-fund-ssf-usalpha', source: 'บลจ.บัวหลวง (BBLAM)', type: 'กองทุนลดหย่อนภาษี', name: 'บัวหลวงยูเอสอัลฟ่าเพื่อการออม (B-USALPHASSF)', note: 'ยอดคงเหลือ 40,136.8115 หน่วย', amount: 392124.61 },
+
+      // 5. GPF (กบข)
+      { id: 'gpf-total', source: 'กองทุนบำเหน็จบำนาญข้าราชการ (กบข.)', type: 'กองทุนลดหย่อนภาษี', name: 'พอร์ตเงินลงทุน กบข. ทั้งสิ้น', note: 'เงินสะสมของสมาชิก ฿1,193,346.69 + ส่วนรัฐสมทบ ฿779,976.12', amount: 1973322.81 },
+
+      // 6. Insurance Cash Value / Unit Linked from AIA
+      { id: 'aia-unitlinked', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA ยูนิต ลิงค์ (AIA อิสระ พลัส) [U882299165]', note: 'พอร์ตลงทุนรับซื้อคืนหน่วยลงทุน (กำไรสะสม +18.14%)', amount: 455961.80 },
+      { id: 'aia-surrender-methaphan', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA เวนคืนประกันตนเอง/บุตร [T231800189]', note: 'AIA ตลอดชีพชำระเบี้ย 20 ปี (เมธาพันธ์)', amount: 1800.00 },
+      { id: 'aia-surrender-suphiphan', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA สะสมทรัพย์ 25/15 [T216935639]', note: 'ผู้รับประโยชน์/เจ้าของกรมธรรม์ สุภีพรร', amount: 38619.57 },
+      { id: 'aia-surrender-t192840796', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA ตลอดชีพมีปันผล [T192840796]', note: 'สรุปยอดเวนคืนเงินสดประกันชีวิต', amount: 91231.83 },
+      { id: 'aia-surrender-t099431457', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA ตลอดชีพมีปันผล [T099431457]', note: 'สรุปยอดเวนคืนเงินสดประกันชีวิต', amount: 156575.01 },
+      { id: 'aia-surrender-t165153643', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA ตลอดชีพมีปันผล [T165153643]', note: 'สรุปยอดเวนคืนเงินสดประกันชีวิต', amount: 24253.66 },
+      { id: 'aia-surrender-t154638276', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA ตลอดชีพมีปันผล [T154638276]', note: 'สรุปยอดเวนคืนเงินสดประกันชีวิต', amount: 27335.60 },
+      { id: 'aia-surrender-t097008769', source: 'เอไอเอ (AIA)', type: 'สินทรัพย์ประกันชีวิต/Unit-Linked', name: 'AIA สะสมทรัพย์ครบ 60 ปี [T097008769]', note: 'สรุปยอดเวนคืนเงินสดประกันชีวิต', amount: 75266.34 },
+
+      // 7. Credit Cards (Liabilities)
+      { id: 'bbl-credit-1', source: 'ธนาคารกรุงเทพ (BBL)', type: 'หนี้สินและบัตรเครดิต', name: 'บัตรเครดิต BBL (xx-5110)', note: 'วงเงินสำรอง ฿200,000 | ภาระหนี้เป็นศูนย์', amount: 0.00 },
+      { id: 'bbl-credit-2', source: 'ธนาคารกรุงเทพ (BBL)', type: 'หนี้สินและบัตรเครดิต', name: 'บัตรเครดิต BBL (xx-6110)', note: 'วงเงินสำรอง ฿200,000 | เครดิตคงค้าง ฿9,909.75 (ไม่มีดอกเบี้ย)', amount: 0.00 }
+    ];
+
+    const AIA_POLICIES = [
+      { id: 'p1', num: 'U882299165', name: 'AIA อิสระ พลัส (ยูนิต ลิงค์)', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 10000000, extCover: 'ทุพพลภาพสิ้นเชิง 10 ล้าน', premium: 'ชำระเบี้ยรายปี', status: 'มีผลบังคับ', cash: 455961.80, profit: '+18.14%' },
+      { id: 'p2', num: 'T231800189', name: 'AIA ตลอดชีพชำระเบี้ย 20 ปี', holder: 'เมธาพันธ์ ห้วยแก้ว', lifeCover: 200000, extCover: 'ค่าห้อง HSXNA ฿2,000, ชดเชยรายวัน ฿1,000, อุบัติเหตุ ฿800,000', premium: 'เบี้ยทั่วไปรายปี', status: 'มีผลบังคับ', cash: 1800.00, profit: 'เวนคืนเงินสด' },
+      { id: 'p3', num: 'T216935639', name: 'AIA สะสมทรัพย์ 25/15', holder: 'สุภีพรร ห้วยแก้ว', lifeCover: 100000, extCover: 'สัญญาชำระเบี้ย PB-STD ฿7,600', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 38619.57, profit: 'เวนคืนเงินสด' },
+      { id: 'p4', num: 'T192840796', name: 'AIA ตลอดชีพชำระเบี้ย 20 ปี', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 500000, extCover: 'ชดเชยรายวัน ฿2,000, มะเร็ง ฿100,000, อุบัติเหตุ ฿200,000', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 91231.83, profit: 'เวนคืนเงินสด' },
+      { id: 'p5', num: 'T099431457', name: 'AIA ตลอดชีพชำระเบี้ย 20 ปี', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 500000, extCover: 'อุบัติเหตุรวม ฿1.6 ล้าน, ค่ารักษาพยาบาล HSN6 ฿1,000, มะเร็ง ฿2.7 ล้าน', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 156575.01, profit: 'เวนคืนเงินสด' },
+      { id: 'p6', num: 'T165153643', name: 'AIA ตลอดชีพชำระเบี้ย 20 ปี', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 100000, extCover: 'ชดเชยรายวัน ฿1,000, โรคมะเร็ง PCRISN7 ฿200,000', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 24253.66, profit: 'เวนคืนเงินสด' },
+      { id: 'p7', num: 'T154638276', name: 'AIA ตลอดชีพชำระเบี้ย 20 ปี', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 100000, extCover: 'ชดเชยสัญญาหลักพิเศษสะสม', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 27335.60, profit: 'เวนคืนเงินสด' },
+      { id: 'p8', num: 'T097008769', name: 'AIA สะสมทรัพย์ครบอายุ 60 ปี', holder: 'พันธุ์สยาม ห้วยแก้ว', lifeCover: 200000, extCover: 'ค่ารักษา HSN6 ฿1,000, ชดเชยรายวัน ฿500, โรคมะเร็ง ฿1.2 ล้าน, อุบัติเหตุ ฿300,000', premium: 'เบี้ยมีปันผลสะสม', status: 'มีผลบังคับ', cash: 75266.34, profit: 'เวนคืนเงินสด' }
+    ];
+
+    const formatter = new Intl.NumberFormat('th-TH', {
+      style: 'currency',
+      currency: 'THB',
+      minimumFractionDigits: 2
+    });
+
+    let mainAssetChart = null;
+    let geographyChart = null;
+
+    // Load State from LocalStorage
+    function initApp() {
+      try {
+        const savedLedger = localStorage.getItem('user_ledger_items_v2');
+        if (savedLedger) {
+          ledgerItems = JSON.parse(savedLedger);
+        }
+        const savedAlt = localStorage.getItem('user_alt_assets');
+        if (savedAlt) {
+          const parsed = JSON.parse(savedAlt);
+          altHouse = parsed.house || 0;
+          altCar = parsed.car || 0;
+          altGun = parsed.gun || 0;
+          document.getElementById('assetInputHouse').value = altHouse;
+          document.getElementById('assetInputCar').value = altCar;
+          document.getElementById('assetInputGun').value = altGun;
+        }
+      } catch (e) {}
+
+      setupTabs();
+      renderAll();
+    }
+
+    // Tabs switching logic
+    function setupTabs() {
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+
+          const targetId = tab.getAttribute('data-tab');
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.remove('active');
+          });
+          document.getElementById(targetId).classList.add('active');
+
+          // Trigger chart updates on tab activate to solve canvas scaling
+          setTimeout(updateCharts, 50);
+        });
+      });
+    }
+
+    // Render Ledger & Cards & Charts
+    function renderAll() {
+      updateCalculatedValues();
+      renderLedgerTable();
+      renderInsurancePolicies();
+      calculateTaxScenario();
+      updateCharts();
+    }
+
+    function updateCalculatedValues() {
+      let totalAssets = 0;
+      let totalLiabilities = 0;
+      let liquidAssets = 0;
+
+      ledgerItems.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        if (item.type === 'หนี้สินและบัตรเครดิต') {
+          totalLiabilities += amt;
+        } else {
+          totalAssets += amt;
+          if (item.type === 'เงินฝากและเงินสด' || item.type === 'พอร์ตกองทุนรวมทั่วไป' || item.id === 'aia-unitlinked') {
+            liquidAssets += amt;
+          }
+        }
+      });
+
+      // Include Alternative assets
+      const displayTotalAssets = totalAssets + altHouse + altCar + altGun;
+      const displayNetWorth = displayTotalAssets - totalLiabilities;
+
+      document.getElementById('valNetWorth').textContent = formatter.format(displayNetWorth);
+      document.getElementById('valTotalAssets').textContent = formatter.format(displayTotalAssets);
+      document.getElementById('valTotalLiabilities').textContent = formatter.format(totalLiabilities);
+      document.getElementById('valLiquidAssets').textContent = formatter.format(liquidAssets);
+      document.getElementById('valNewNetWorthCombined').textContent = formatter.format(displayNetWorth);
+
+      let descText = "เงินฝาก + กองทุน + กบข. + เวนคืนประกัน";
+      if (altHouse > 0 || altCar > 0 || altGun > 0) {
+        descText += " (รวมบ้าน/รถ/ปืนส่วนตัว)";
+      }
+      document.getElementById('descTotalAssets').textContent = descText;
+    }
+
+    function updateAlternativeAssets() {
+      altHouse = parseFloat(document.getElementById('assetInputHouse').value) || 0;
+      altCar = parseFloat(document.getElementById('assetInputCar').value) || 0;
+      altGun = parseFloat(document.getElementById('assetInputGun').value) || 0;
+
+      try {
+        localStorage.setItem('user_alt_assets', JSON.stringify({ house: altHouse, car: altCar, gun: altGun }));
+      } catch (e) {}
+
+      updateCalculatedValues();
+      updateCharts();
+    }
+
+    // Dynamic Tax bracket calculator based on slider
+    function calculateTaxScenario() {
+      const sliderVal = parseInt(document.getElementById('sliderThaiEsg').value) || 0;
+      document.getElementById('taxEsgBadge').textContent = formatter.format(sliderVal);
+
+      // Raw annual income details
+      const annualIncome = 1724400;
+      const basicDeduction = 100000;
+      const personalDeduction = 60000;
+      const childDeduction = 60000;
+      const gpfDeduction = 165888;
+      const insuranceDeduction = 100000;
+      const rmfDeduction = 150000;
+      const schoolDonation = 20000;
+
+      // Base deductions
+      const baseDeductionSum = basicDeduction + personalDeduction + childDeduction + gpfDeduction + insuranceDeduction + rmfDeduction + schoolDonation;
+      
+      // Calculate net taxable income
+      const taxableIncomeBefore = annualIncome - baseDeductionSum;
+      const taxableIncomeAfter = taxableIncomeBefore - sliderVal;
+
+      document.getElementById('valTaxableIncomeBefore').textContent = formatter.format(taxableIncomeAfter);
+
+      // Tax bracket logic
+      let taxBracketText = "";
+      let bracketColor = "badge-success";
+      let estimatedTax = 0;
+
+      // Thai Progressive Tax calculation logic 
+      let remainingIncome = taxableIncomeAfter;
+
+      // Bracket 1: 0 - 150,000 (Exempt)
+      let b1 = Math.min(150000, remainingIncome);
+      remainingIncome -= b1;
+
+      // Bracket 2: 150,001 - 300,000 (5%)
+      let b2 = Math.min(150000, remainingIncome);
+      estimatedTax += b2 * 0.05;
+      remainingIncome -= b2;
+
+      // Bracket 3: 300,01 - 500,000 (10%)
+      let b3 = Math.min(200000, remainingIncome);
+      estimatedTax += b3 * 0.10;
+      remainingIncome -= b3;
+
+      // Bracket 4: 500,001 - 750,000 (15%)
+      let b4 = Math.min(250000, remainingIncome);
+      estimatedTax += b4 * 0.15;
+      remainingIncome -= b4;
+
+      // Bracket 5: 750,001 - 1,000,000 (20%)
+      let b5 = Math.min(250000, remainingIncome);
+      estimatedTax += b5 * 0.20;
+      remainingIncome -= b5;
+
+      // Bracket 6: 1,000,001 - 2,000,000 (25%)
+      let b6 = Math.min(1000000, remainingIncome);
+      estimatedTax += b6 * 0.25;
+      remainingIncome -= b6;
+
+      if (taxableIncomeAfter > 1000000) {
+        taxBracketText = "ฐานภาษี 25% (ฐานสูงสุด)";
+        bracketColor = "badge-danger";
+      } else if (taxableIncomeAfter > 750000) {
+        taxBracketText = "ฐานภาษี 20%";
+        bracketColor = "badge-warning";
+      } else if (taxableIncomeAfter > 500000) {
+        taxBracketText = "ฐานภาษี 15%";
+        bracketColor = "badge-accent";
+      } else {
+        taxBracketText = "ฐานภาษี 10% หรือต่ำกว่า";
+        bracketColor = "badge-success";
+      }
+
+      const valBracketEl = document.getElementById('valTaxBracket');
+      valBracketEl.className = `badge ${bracketColor}`;
+      valBracketEl.textContent = taxBracketText;
+
+      document.getElementById('valEstimatedTaxToPay').textContent = formatter.format(estimatedTax);
+
+      const taxWithheldYear = 66003;
+      const diff = taxWithheldYear - estimatedTax;
+
+      const actionCard = document.getElementById('taxFinalActionCard');
+      if (diff >= 0) {
+        actionCard.className = "quick-alert quick-alert-success";
+        actionCard.innerHTML = `🎉 <strong>คุณได้รับเงินภาษีคืนทั้งหมด: ${formatter.format(diff)}</strong>`;
+      } else {
+        actionCard.className = "quick-alert quick-alert-warning";
+        actionCard.innerHTML = `⚠️ <strong>คุณต้องชำระภาษีเพิ่มเติมปลายปี: ${formatter.format(Math.abs(diff))}</strong>`;
+      }
+
+      const taxSavings = sliderVal * 0.20; // assumed avg tax saving rate
+      document.getElementById('valTaxSavingsLabel').textContent = `ประหยัดภาษีเพิ่มได้อีก: ${formatter.format(taxSavings)}`;
+    }
+
+    function renderLedgerTable() {
+      const tbody = document.getElementById('ledgerTableBody');
+      tbody.innerHTML = '';
+
+      ledgerItems.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="badge badge-neutral">${escapeHtml(item.source)}</span></td>
+          <td><span class="badge ${item.type === 'หนี้สินและบัตรเครดิต' ? 'badge-danger' : 'badge-accent'}">${escapeHtml(item.type)}</span></td>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td>
+            <input type="text" class="editable-input" value="${escapeHtml(item.note || '')}" onchange="updateItemNote('${item.id}', this.value)">
+          </td>
+          <td class="text-right">
+            <input type="number" class="editable-input text-right num-font" style="font-weight: 700; width: 140px;" value="${item.amount}" step="any" onchange="updateItemAmount('${item.id}', this.value)">
+          </td>
+          <td style="text-align: center;">
+            <button class="btn btn-danger-ghost" onclick="deleteItem('${item.id}')" title="ลบรายการ">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderInsurancePolicies() {
+      const listContainer = document.getElementById('insurancePoliciesList');
+      listContainer.innerHTML = '';
+
+      AIA_POLICIES.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'ins-card';
+        div.innerHTML = `
+          <div class="ins-card-header">
+            <div>
+              <span class="ins-policy-no">เลขที่: ${escapeHtml(p.num)}</span>
+              <h3 class="ins-title">${escapeHtml(p.name)}</h3>
+              <div class="ins-holder">ผู้เอาประกัน: <strong>${escapeHtml(p.holder)}</strong></div>
+            </div>
+            <span class="badge badge-success">${escapeHtml(p.status)}</span>
+          </div>
+
+          <div>
+            <div class="ins-detail-row">
+              <span>ความคุ้มครองชีวิต</span>
+              <strong class="num-font">${formatter.format(p.lifeCover)}</strong>
+            </div>
+            <div class="ins-detail-row">
+              <span>สัญญาเพิ่มเติม / ชดเชยรายวัน</span>
+              <span style="font-size: 11px; text-align: right; color: var(--brand); max-width: 65%;">${escapeHtml(p.extCover)}</span>
+            </div>
+            <div class="ins-detail-row">
+              <span>การจ่ายเบี้ยประกัน</span>
+              <span>${escapeHtml(p.premium)}</span>
+            </div>
+          </div>
+
+          <div class="ins-cash-val">
+            <span>มูลค่ารับซื้อคืน / เวนคืนสะสม</span>
+            <span class="num-font">${formatter.format(p.cash)}</span>
+          </div>
+        `;
+        listContainer.appendChild(div);
+      });
+    }
+
+    // Live Inline edit actions
+    window.updateItemAmount = function(id, val) {
+      const found = ledgerItems.find(it => it.id === id);
+      if (found) {
+        found.amount = parseFloat(val) || 0;
+        saveState();
+        updateCalculatedValues();
+        calculateTaxScenario();
+        updateCharts();
+      }
+    };
+
+    window.updateItemNote = function(id, val) {
+      const found = ledgerItems.find(it => it.id === id);
+      if (found) {
+        found.note = val;
+        saveState();
+      }
+    };
+
+    window.deleteItem = function(id) {
+      if (confirm('คุณต้องการลบรายการนี้ออกจากบัญชีใช่หรือไม่?')) {
+        ledgerItems = ledgerItems.filter(it => it.id !== id);
+        saveState();
+        renderAll();
+      }
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem('user_ledger_items_v2', JSON.stringify(ledgerItems));
+      } catch (e) {}
+    }
+
+    // Chart.js implementation
+    function updateCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      // Group asset types
+      const typesMap = {};
+      ledgerItems.forEach(item => {
+        if (item.type !== 'หนี้สินและบัตรเครดิต') {
+          typesMap[item.type] = (typesMap[item.type] || 0) + (Number(item.amount) || 0);
+        }
+      });
+      // Add alternative assets
+      if (altHouse > 0) typesMap['อสังหาริมทรัพย์'] = altHouse;
+      if (altCar > 0) typesMap['รถยนต์'] = altCar;
+      if (altGun > 0) typesMap['ทรัพย์สินทางเลือกอื่นๆ'] = altGun;
+
+      const labels = Object.keys(typesMap);
+      const data = Object.values(typesMap);
+
+      const ctxAsset = document.getElementById('assetCategoryChart');
+      if (ctxAsset) {
+        if (mainAssetChart) {
+          mainAssetChart.data.labels = labels;
+          mainAssetChart.data.datasets[0].data = data;
+          mainAssetChart.update();
+        } else {
+          mainAssetChart = new Chart(ctxAsset.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: labels,
+              datasets: [{
+                data: data,
+                backgroundColor: [
+                  '#0f766e', '#0d9488', '#14b8a6', '#2563eb', '#3b82f6', '#d97706', '#84cc16', '#7c3aed'
+                ],
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'right',
+                  labels: { font: { family: 'Sarabun', size: 12 } }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => ` ${ctx.label}: ${formatter.format(ctx.raw)}`
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Geography Chart (In country vs Abroad)
+      const geoData = {
+        'สินทรัพย์ในประเทศ (TH)': 0,
+        'สินทรัพย์ต่างประเทศ (Global)': 0
+      };
+
+      ledgerItems.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        if (item.type !== 'หนี้สินและบัตรเครดิต') {
+          if (item.name.includes('ยูเอส') || item.name.includes('ต่างประเทศ') || item.id.includes('usalpha')) {
+            geoData['สินทรัพย์ต่างประเทศ (Global)'] += amt;
+          } else {
+            geoData['สินทรัพย์ในประเทศ (TH)'] += amt;
+          }
+        }
+      });
+      // Alt assets are local
+      geoData['สินทรัพย์ในประเทศ (TH)'] += (altHouse + altCar + altGun);
+
+      const ctxGeo = document.getElementById('geographyChart');
+      if (ctxGeo) {
+        if (geographyChart) {
+          geographyChart.data.datasets[0].data = Object.values(geoData);
+          geographyChart.update();
+        } else {
+          geographyChart = new Chart(ctxGeo.getContext('2d'), {
+            type: 'pie',
+            data: {
+              labels: Object.keys(geoData),
+              datasets: [{
+                data: Object.values(geoData),
+                backgroundColor: ['#0f766e', '#3b82f6'],
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => ` ${ctx.label}: ${formatter.format(ctx.raw)}`
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    // Modal controls
+    window.openImportModal = function() {
+      document.getElementById('importFeedback').textContent = '';
+      document.getElementById('importModal').classList.add('open');
+    };
+
+    window.closeImportModal = function() {
+      document.getElementById('importModal').classList.remove('open');
+    };
+
+    window.openAddAssetModal = function() {
+      document.getElementById('addAssetForm').reset();
+      document.getElementById('addAssetModal').classList.add('open');
+    };
+
+    window.closeAddAssetModal = function() {
+      document.getElementById('addAssetModal').classList.remove('open');
+    };
+
+    // Smart Import engine
+    window.processSmartImport = function() {
+      const text = document.getElementById('importTextarea').value.trim();
+      if (!text) return;
+
+      const lines = text.split('\n');
+      let successCount = 0;
+      let matchedCount = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/[,\t]+/);
+        if (parts.length >= 2) {
+          const keyword = parts[0].trim().toLowerCase();
+          const amountVal = parseFloat(parts[1].replace(/[^0-9.-]/g, ''));
+          const itemNote = parts[2] ? parts[2].trim() : null;
+
+          if (!isNaN(amountVal)) {
+            // Try to fuzzy match existing entries
+            const matched = ledgerItems.find(it => 
+              it.name.toLowerCase().includes(keyword) || 
+              it.source.toLowerCase().includes(keyword)
+            );
+
+            if (matched) {
+              matched.amount = amountVal;
+              if (itemNote) matched.note = itemNote;
+              matchedCount++;
+            } else {
+              // Add as new deposit
+              ledgerItems.push({
+                id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                source: 'ข้อมูลอัปโหลดด่วน',
+                type: 'เงินฝากและเงินสด',
+                name: parts[0].trim(),
+                note: itemNote || 'อัปเดตสแกนตารางด่วน',
+                amount: amountVal
+              });
+              successCount++;
+            }
+          }
+        }
+      });
+
+      saveState();
+      renderAll();
+      document.getElementById('importFeedback').textContent = `✅ อัปเดตรายการเดิมเรียบร้อย ${matchedCount} บัญชี, เพิ่มรายการใหม่สำเร็จ ${successCount} บัญชี!`;
+      setTimeout(closeImportModal, 1500);
+    };
+
+    // Add Custom Asset Form Submission
+    window.submitAddAssetForm = function() {
+      const source = document.getElementById('newSource').value.trim();
+      const type = document.getElementById('newType').value;
+      const name = document.getElementById('newName').value.trim();
+      const note = document.getElementById('newNote').value.trim();
+      const amount = parseFloat(document.getElementById('newAmount').value);
+
+      if (!source || !name || isNaN(amount)) {
+        alert('กรุณากรอกข้อมูลที่สำคัญให้ครบถ้วน');
+        return;
+      }
+
+      ledgerItems.push({
+        id: 'user-added-' + Date.now(),
+        source,
+        type,
+        name,
+        note: note || 'ผู้ใช้ระบุเองในแดชบอร์ด',
+        amount
+      });
+
+      saveState();
+      renderAll();
+      closeAddAssetModal();
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize application on load
+    window.addEventListener('load', initApp);
+  </script>
+</body>
+</html>
