@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แดชบอร์ดบัญชีทรัพย์สินและหนี้สิน (Asset & Liability Dashboard)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-focus: #0f766e;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #0f766e;
+      --brand-hover: #115e59;
+      --brand-soft: #f0fdfa;
+      --brand-ink: #ffffff;
+      --asset-color: #0d9488;
+      --liability-color: #e11d48;
+      --liability-soft: #fff1f2;
+      --net-color: #1d4ed8;
+      --net-soft: #eff6ff;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-weight: 500;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--liability-soft);
+      color: var(--liability-color);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4) var(--space-6);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.net-worth {
+      border-left: 4px solid var(--net-color);
+    }
+
+    .kpi-card.total-assets {
+      border-left: 4px solid var(--asset-color);
+    }
+
+    .kpi-card.total-liabilities {
+      border-left: 4px solid var(--liability-color);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.asset-text {
+      color: var(--asset-color);
+    }
+
+    .kpi-value.liability-text {
+      color: var(--liability-color);
+    }
+
+    .kpi-value.net-text {
+      color: var(--net-color);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Filter Bar */
+    .toolbar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .filter-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .select-input,
+    .text-input,
+    .number-input {
+      font: inherit;
+      font-size: 14px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .select-input:focus,
+    .text-input:focus,
+    .number-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(248, 250, 252, 0.88);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: var(--space-4);
+    }
+
+    /* Quick Entry Grid & Table */
+    .entry-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    .quick-add-bar {
+      background: var(--brand-soft);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius);
+      padding: var(--space-4);
+    }
+
+    .quick-add-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-hover);
+      margin: 0 0 var(--space-3) 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-add-form {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr 1.3fr 1.6fr 1.2fr 1.2fr auto;
+      gap: var(--space-2);
+      align-items: end;
+    }
+
+    @media (max-width: 1024px) {
+      .quick-add-form {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+    }
+
+    .field-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-col label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Category Sections */
+    .ledger-sections {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .category-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .category-header {
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .category-header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .type-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .type-pill.asset {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    .type-pill.liability {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .category-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .category-total {
+      font-weight: 700;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .ledger-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px var(--space-4);
+      border-bottom: 1px solid var(--border);
+      background: #fcfcfd;
+      white-space: nowrap;
+    }
+
+    .ledger-table td {
+      padding: 10px var(--space-4);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .ledger-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .ledger-table th.num,
+    .ledger-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .source-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    .inline-amount-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .inline-amount-input {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      width: 155px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .inline-amount-input:hover {
+      border-color: #94a3b8;
+    }
+
+    .inline-amount-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .inline-note-input {
+      font: inherit;
+      font-size: 13px;
+      width: 100%;
+      min-width: 150px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .inline-note-input:hover {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    .inline-note-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .empty-state {
+      padding: var(--space-6);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Modal for Auto-Import / Paste from Sources */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .paste-area {
+      width: 100%;
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    .helper-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .helper-box code {
+      background: #e2e8f0;
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .stock-calc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .stock-mini-input {
+      width: 90px;
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>บัญชีทรัพย์สินและหนี้สิน (Asset & Liability Dashboard)</h1>
+        <p>บันทึกมูลค่าในช่องตารางได้ทันที หรือวางข้อมูลจากไฟล์/ตารางเพื่ออัปเดตยอดอัตโนมัติ</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="openImportModalBtn">
+          ดึงข้อมูล / วางข้อมูลจากแหล่งอื่น (CSV / ตาราง)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid" aria-label="สรุปภาพรวมทางการเงิน">
+      <div class="kpi-card total-assets">
+        <div class="kpi-label">
+          <span>ทรัพย์สินรวม (Total Assets)</span>
+        </div>
+        <div class="kpi-value asset-text" id="kpiTotalAssets">฿0.00</div>
+        <div class="kpi-sub" id="kpiAssetSub">จากรายการทรัพย์สินทั้งหมดของคุณ</div>
+      </div>
+
+      <div class="kpi-card total-liabilities">
+        <div class="kpi-label">
+          <span>หนี้สินรวม (Total Liabilities)</span>
+        </div>
+        <div class="kpi-value liability-text" id="kpiTotalLiabilities">฿0.00</div>
+        <div class="kpi-sub" id="kpiLiabilitySub">ภาระหนี้สินคงค้างทั้งหมด</div>
+      </div>
+
+      <div class="kpi-card net-worth">
+        <div class="kpi-label">
+          <span>ความมั่งคั่งสุทธิ (Net Worth)</span>
+        </div>
+        <div class="kpi-value net-text" id="kpiNetWorth">฿0.00</div>
+        <div class="kpi-sub">ทรัพย์สินรวม หัก หนี้สินรวม</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>สัดส่วนหนี้สินต่อทรัพย์สิน (D/A Ratio)</span>
+        </div>
+        <div class="kpi-value" id="kpiDebtRatio">0.0%</div>
+        <div class="kpi-sub" id="kpiLiquidSub">สภาพคล่อง (เงินสด/หุ้น/กองทุน): ฿0.00</div>
+      </div>
+    </section>
+
+    <!-- Global Filters -->
+    <section class="toolbar-card" aria-label="ตัวกรองข้อมูล">
+      <div class="filter-group">
+        <label for="filterType">แสดงประเภท:</label>
+        <select id="filterType" class="select-input">
+          <option value="ALL">ทั้งหมด (ทรัพย์สิน + หนี้สิน)</option>
+          <option value="ASSET">เฉพาะทรัพย์สิน (Assets)</option>
+          <option value="LIABILITY">เฉพาะหนี้สิน (Liabilities)</option>
+        </select>
+
+        <label for="filterSource">แหล่งข้อมูล / สถาบัน:</label>
+        <select id="filterSource" class="select-input">
+          <option value="ALL">ทุกแหล่งข้อมูล</option>
+        </select>
+
+        <label for="searchInput">ค้นหารายการ:</label>
+        <input type="search" id="searchInput" class="text-input" placeholder="เช่น กรุงไทย, SSF, บ้าน, ปืน...">
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-grid" aria-label="แผนภูมิวิเคราะห์สัดส่วน">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">สัดส่วนทรัพย์สินแยกตามหมวดหมู่</h2>
+            <p class="card-subtitle">เปรียบเทียบมูลค่าแต่ละกลุ่มทรัพย์สิน (บาท)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="categoryChart"></canvas>
+          <div class="chart-empty" id="categoryChartEmpty">
+            กรอกมูลค่าทรัพย์สินในตารางด้านล่างเพื่อแสดงแผนภูมิสัดส่วนอัตโนมัติ
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ทรัพย์สินและหนี้สินแยกตามแหล่งที่มา / สถาบัน</h2>
+            <p class="card-subtitle">กรุงไทย, บัวหลวง, กสิกรไทย, สหกรณ์, ตลาดหลักทรัพย์ และอื่นๆ</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="sourceChart"></canvas>
+          <div class="chart-empty" id="sourceChartEmpty">
+            กรอกมูลค่าในตารางด้านล่างเพื่อเปรียบเทียบยอดตามแหล่งข้อมูล
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Add Bar -->
+    <section class="quick-add-bar" aria-label="เพิ่มรายการใหม่">
+      <div class="quick-add-title">
+        <span>+ เพิ่มรายการทรัพย์สินหรือหนี้สินใหม่</span>
+      </div>
+      <form id="quickAddForm" class="quick-add-form">
+        <div class="field-col">
+          <label for="addType">ประเภท</label>
+          <select id="addType" class="select-input" required>
+            <option value="ASSET">ทรัพย์สิน (Asset)</option>
+            <option value="LIABILITY">หนี้สิน (Liability)</option>
+          </select>
+        </div>
+
+        <div class="field-col">
+          <label for="addCategory">หมวดหมู่</label>
+          <select id="addCategory" class="select-input" required>
+            <option value="เงินสดและเงินฝาก">เงินสดและเงินฝาก</option>
+            <option value="หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์">หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์</option>
+            <option value="กองทุนรวม SSF / RMF">กองทุนรวม SSF / RMF</option>
+            <option value="อสังหาริมทรัพย์และทรัพย์สินถาวร">อสังหาริมทรัพย์และทรัพย์สินถาวร</option>
+            <option value="กรมธรรม์ประกันชีวิต">กรมธรรม์ประกันชีวิต</option>
+            <option value="หนี้สินและสินเชื่อ">หนี้สินและสินเชื่อ</option>
+          </select>
+        </div>
+
+        <div class="field-col">
+          <label for="addSource">แหล่งข้อมูล / สถาบัน</label>
+          <input type="text" id="addSource" class="text-input" list="sourceSuggestions" placeholder="เช่น กสิกรไทย, สหกรณ์" required>
+          <datalist id="sourceSuggestions">
+            <option value="ธนาคารกรุงไทย (KTB)"></option>
+            <option value="ธนาคารกรุงเทพ / บัวหลวง (BBL)"></option>
+            <option value="ธนาคารกสิกรไทย (KBANK)"></option>
+            <option value="สหกรณ์"></option>
+            <option value="ตลาดหลักทรัพย์ (SET)"></option>
+            <option value="ทรัพย์สินส่วนตัว"></option>
+            <option value="บริษัทประกันชีวิต"></option>
+          </datalist>
+        </div>
+
+        <div class="field-col">
+          <label for="addName">ชื่อรายการ</label>
+          <input type="text" id="addName" class="text-input" placeholder="เช่น สินเชื่อบ้าน, หุ้น PTT, ทองคำ..." required>
+        </div>
+
+        <div class="field-col">
+          <label for="addAmount">มูลค่าปัจจุบัน (บาท)</label>
+          <input type="number" id="addAmount" class="number-input" step="any" min="0" placeholder="0.00" required>
+        </div>
+
+        <div class="field-col">
+          <label for="addNote">หมายเหตุ / รายละเอียด</label>
+          <input type="text" id="addNote" class="text-input" placeholder="เช่น เลขบัญชี / จำนวนหน่วย">
+        </div>
+
+        <button type="submit" class="btn btn-primary">เพิ่มรายการ</button>
+      </form>
+    </section>
+
+    <!-- Ledger Sections (Pre-structured with user's exact stated items, ready for fast inline entry) -->
+    <section class="ledger-sections" id="ledgerContainer" aria-label="รายการทรัพย์สินและหนี้สิน">
+    </section>
+  </main>
+
+  <!-- Smart Import / Auto-Parse Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="importModalTitle">ดึงข้อมูล / นำเข้ายอดจากแหล่งต่างๆ (Smart Paste & CSV)</h2>
+          <p class="card-subtitle">วางข้อมูลจาก Excel, Google Sheets หรือข้อความสรุปยอดเพื่ออัปเดตตัวเลขหลายรายการพร้อมกัน</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="closeImportModalBtn">ปิด</button>
+      </div>
+
+      <div class="helper-box">
+        <strong>วิธีใช้งานแบบรวดเร็ว:</strong> พิมพ์หรือคัดลอกข้อความจากตาราง (1 บรรทัดต่อ 1 รายการ) คั่นด้วยเครื่องหมายจุลภาค <code>,</code> หรือ Tab โดยมีรูปแบบ:<br>
+        <code>ชื่อรายการ หรือ คำค้นหา, มูลค่า(บาท), หมายเหตุ(ถ้ามี)</code><br>
+        หากชื่อตรงกับรายการที่มีอยู่แล้ว (เช่น <code>กรุงไทย, 150000</code> หรือ <code>SSF กสิกร, 85000</code>) ระบบจะอัปเดตยอดรายการเดิมให้อัตโนมัติทันที หากเป็นชื่อใหม่จะเพิ่มรายการให้ใหม่
+      </div>
+
+      <textarea id="pasteInput" class="paste-area" placeholder="ตัวอย่างการวางข้อมูล:
+กรุงไทย, 125000
+บัวหลวง, 84500
+กสิกร, 210000
+หุ้นสหกรณ์, 350000
+SSF กสิกร, 100000
+บ้าน, 3800000
+สินเชื่อบ้าน, 1950000, ผ่อนชำระรายเดือน"></textarea>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <span id="importFeedback" style="font-size: 13px; color: var(--brand); font-weight: 600;"></span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-primary" id="runImportBtn">ประมวลผลและอัปเดตข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initial structure mapped strictly to the items the user stated they have, with 0 THB initial amounts ready for fast input.
+    const INITIAL_ITEMS = [
+      // 1. เงินสดและเงินฝาก
+      {
+        id: 'cash-ktb',
+        type: 'ASSET',
+        category: 'เงินสดและเงินฝาก',
+        source: 'ธนาคารกรุงไทย (KTB)',
+        name: 'เงินฝากบัญชีธนาคารกรุงไทย',
+        amount: 0,
+        note: 'บัญชีเงินฝากออมทรัพย์/กระแสรายวัน'
+      },
+      {
+        id: 'cash-bbl',
+        type: 'ASSET',
+        category: 'เงินสดและเงินฝาก',
+        source: 'ธนาคารกรุงเทพ / บัวหลวง (BBL)',
+        name: 'เงินฝากบัญชีธนาคารบัวหลวง',
+        amount: 0,
+        note: 'บัญชีเงินฝากธนาคารกรุงเทพ'
+      },
+      {
+        id: 'cash-kbank',
+        type: 'ASSET',
+        category: 'เงินสดและเงินฝาก',
+        source: 'ธนาคารกสิกรไทย (KBANK)',
+        name: 'เงินฝากบัญชีธนาคารกสิกรไทย',
+        amount: 0,
+        note: 'บัญชีเงินฝากธนาคารกสิกรไทย'
+      },
+      {
+        id: 'cash-coop',
+        type: 'ASSET',
+        category: 'เงินสดและเงินฝาก',
+        source: 'สหกรณ์',
+        name: 'เงินฝากในสหกรณ์',
+        amount: 0,
+        note: 'บัญชีเงินฝากออมทรัพย์/พิเศษ สหกรณ์'
+      },
+
+      // 2. หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์
+      {
+        id: 'eq-coop',
+        type: 'ASSET',
+        category: 'หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์',
+        source: 'สหกรณ์',
+        name: 'หุ้นสหกรณ์',
+        amount: 0,
+        note: 'ทุนเรือนหุ้นสหกรณ์สะสม'
+      },
+      {
+        id: 'eq-set',
+        type: 'ASSET',
+        category: 'หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์',
+        source: 'ตลาดหลักทรัพย์ (SET)',
+        name: 'พอร์ตหุ้นในตลาดหลักทรัพย์',
+        amount: 0,
+        note: 'สามารถคำนวณ จำนวนหุ้น × ราคาตลาด ได้',
+        hasUnitCalc: true,
+        units: '',
+        unitPrice: ''
+      },
+
+      // 3. กองทุนรวม SSF / RMF
+      {
+        id: 'fund-kbank-ssf',
+        type: 'ASSET',
+        category: 'กองทุนรวม SSF / RMF',
+        source: 'ธนาคารกสิกรไทย (KBANK)',
+        name: 'กองทุน SSF กสิกรไทย (KAsset)',
+        amount: 0,
+        note: 'กองทุนรวมเพื่อการออม (กสิกรไทย)'
+      },
+      {
+        id: 'fund-kbank-rmf',
+        type: 'ASSET',
+        category: 'กองทุนรวม SSF / RMF',
+        source: 'ธนาคารกสิกรไทย (KBANK)',
+        name: 'กองทุน RMF กสิกรไทย (KAsset)',
+        amount: 0,
+        note: 'กองทุนรวมเพื่อการเลี้ยงชีพ (กสิกรไทย)'
+      },
+      {
+        id: 'fund-bbl-ssf',
+        type: 'ASSET',
+        category: 'กองทุนรวม SSF / RMF',
+        source: 'ธนาคารกรุงเทพ / บัวหลวง (BBL)',
+        name: 'กองทุน SSF บัวหลวง (BBLAM)',
+        amount: 0,
+        note: 'กองทุนรวมเพื่อการออม (บัวหลวง)'
+      },
+      {
+        id: 'fund-bbl-rmf',
+        type: 'ASSET',
+        category: 'กองทุนรวม SSF / RMF',
+        source: 'ธนาคารกรุงเทพ / บัวหลวง (BBL)',
+        name: 'กองทุน RMF บัวหลวง (BBLAM)',
+        amount: 0,
+        note: 'กองทุนรวมเพื่อการเลี้ยงชีพ (บัวหลวง)'
+      },
+
+      // 4. อสังหาริมทรัพย์และทรัพย์สินถาวร
+      {
+        id: 'real-house',
+        type: 'ASSET',
+        category: 'อสังหาริมทรัพย์และทรัพย์สินถาวร',
+        source: 'ทรัพย์สินส่วนตัว',
+        name: 'บ้านและที่ดิน',
+        amount: 0,
+        note: 'ราคาประเมิน/มูลค่าปัจจุบัน'
+      },
+      {
+        id: 'real-car',
+        type: 'ASSET',
+        category: 'อสังหาริมทรัพย์และทรัพย์สินถาวร',
+        source: 'ทรัพย์สินส่วนตัว',
+        name: 'รถยนต์',
+        amount: 0,
+        note: 'มูลค่าประเมินตามสภาพปัจจุบัน'
+      },
+      {
+        id: 'real-gun',
+        type: 'ASSET',
+        category: 'อสังหาริมทรัพย์และทรัพย์สินถาวร',
+        source: 'ทรัพย์สินส่วนตัว',
+        name: 'อาวุธปืน (1 กระบอก)',
+        amount: 0,
+        note: 'จำนวน 1 กระบอก (ระบุรุ่น/เลขทะเบียน ป.4 ในหมายเหตุได้)'
+      },
+
+      // 5. กรมธรรม์ประกันชีวิต
+      {
+        id: 'ins-self',
+        type: 'ASSET',
+        category: 'กรมธรรม์ประกันชีวิต',
+        source: 'บริษัทประกันชีวิต',
+        name: 'กรมธรรม์ประกันชีวิต (ของตนเอง)',
+        amount: 0,
+        note: 'มูลค่าเวนคืนเงินสด / เบี้ยสะสม (ระบุทุนประกันในหมายเหตุได้)'
+      },
+      {
+        id: 'ins-child',
+        type: 'ASSET',
+        category: 'กรมธรรม์ประกันชีวิต',
+        source: 'บริษัทประกันชีวิต',
+        name: 'กรมธรรม์ประกันชีวิต (บุตรผู้เยาว์)',
+        amount: 0,
+        note: 'มูลค่าเวนคืนเงินสด / เบี้ยสะสมของบุตรผู้เยาว์'
+      }
+    ];
+
+    const CATEGORY_ORDER = [
+      { name: 'เงินสดและเงินฝาก', type: 'ASSET' },
+      { name: 'หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์', type: 'ASSET' },
+      { name: 'กองทุนรวม SSF / RMF', type: 'ASSET' },
+      { name: 'อสังหาริมทรัพย์และทรัพย์สินถาวร', type: 'ASSET' },
+      { name: 'กรมธรรม์ประกันชีวิต', type: 'ASSET' },
+      { name: 'หนี้สินและสินเชื่อ', type: 'LIABILITY' }
+    ];
+
+    let items = [];
+    let categoryChartInstance = null;
+    let sourceChartInstance = null;
+
+    const thbFormatter = new Intl.NumberFormat('th-TH', {
+      style: 'currency',
+      currency: 'THB',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('thai_asset_liability_items_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            items = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframe
+      }
+      items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('thai_asset_liability_items_v1', JSON.stringify(items));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function formatTHB(val) {
+      const n = Number(val) || 0;
+      return thbFormatter.format(n);
+    }
+
+    function populateSourceFilter() {
+      const select = document.getElementById('filterSource');
+      const currentVal = select.value;
+      const sources = Array.from(new Set(items.map(i => i.source))).sort((a, b) => a.localeCompare(b, 'th'));
+
+      select.innerHTML = '<option value="ALL">ทุกแหล่งข้อมูล</option>';
+      sources.forEach(src => {
+        const opt = document.createElement('option');
+        opt.value = src;
+        opt.textContent = src;
+        select.appendChild(opt);
+      });
+
+      if (sources.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function getFilteredItems() {
+      const typeFilter = document.getElementById('filterType').value;
+      const sourceFilter = document.getElementById('filterSource').value;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      return items.filter(item => {
+        if (typeFilter !== 'ALL' && item.type !== typeFilter) return false;
+        if (sourceFilter !== 'ALL' && item.source !== sourceFilter) return false;
+        if (query) {
+          const hay = `${item.name} ${item.source} ${item.category} ${item.note || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateKPIs() {
+      const filtered = getFilteredItems();
+
+      let totalAssets = 0;
+      let totalLiabilities = 0;
+      let liquidAssets = 0;
+
+      filtered.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        if (item.type === 'ASSET') {
+          totalAssets += amt;
+          if (
+            item.category === 'เงินสดและเงินฝาก' ||
+            item.category === 'หุ้นสหกรณ์และหุ้นตลาดหลักทรัพย์' ||
+            item.category === 'กองทุนรวม SSF / RMF'
+          ) {
+            liquidAssets += amt;
+          }
+        } else {
+          totalLiabilities += amt;
+        }
+      });
+
+      const netWorth = totalAssets - totalLiabilities;
+      const debtRatio = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : 0;
+
+      document.getElementById('kpiTotalAssets').textContent = formatTHB(totalAssets);
+      document.getElementById('kpiTotalLiabilities').textContent = formatTHB(totalLiabilities);
+      document.getElementById('kpiNetWorth').textContent = formatTHB(netWorth);
+      document.getElementById('kpiDebtRatio').textContent = `${debtRatio.toFixed(1)}%`;
+      document.getElementById('kpiLiquidSub').textContent = `สินทรัพย์ทางการเงิน/สภาพคล่อง: ${formatTHB(liquidAssets)}`;
+    }
+
+    function updateCharts() {
+      if (typeof Chart === 'undefined') {
+        return;
+      }
+
+      const filtered = getFilteredItems();
+
+      // 1. Category Breakdown (Assets)
+      const catTotals = {};
+      CATEGORY_ORDER.filter(c => c.type === 'ASSET').forEach(c => {
+        catTotals[c.name] = 0;
+      });
+
+      filtered.forEach(item => {
+        if (item.type === 'ASSET') {
+          catTotals[item.category] = (catTotals[item.category] || 0) + (Number(item.amount) || 0);
+        }
+      });
+
+      const catLabels = Object.keys(catTotals);
+      const catValues = Object.values(catTotals);
+      const hasCatData = catValues.some(v => v > 0);
+
+      document.getElementById('categoryChartEmpty').style.display = hasCatData ? 'none' : 'flex';
+
+      const catCtx = document.getElementById('categoryChart').getContext('2d');
+      if (categoryChartInstance) {
+        categoryChartInstance.data.labels = catLabels;
+        categoryChartInstance.data.datasets[0].data = catValues;
+        categoryChartInstance.update();
+      } else {
+        categoryChartInstance = new Chart(catCtx, {
+          type: 'bar',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              label: 'มูลค่าทรัพย์สิน (บาท)',
+              data: catValues,
+              backgroundColor: [
+                '#0d9488',
+                '#0284c7',
+                '#4f46e5',
+                '#d97706',
+                '#7c3aed'
+              ],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${formatTHB(ctx.raw)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: {
+                  callback: value => value.toLocaleString('th-TH')
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Source Breakdown (Assets vs Liabilities)
+      const sourceMap = {};
+      filtered.forEach(item => {
+        if (!sourceMap[item.source]) {
+          sourceMap[item.source] = { asset: 0, liability: 0 };
+        }
+        const amt = Number(item.amount) || 0;
+        if (item.type === 'ASSET') {
+          sourceMap[item.source].asset += amt;
+        } else {
+          sourceMap[item.source].liability += amt;
+        }
+      });
+
+      const sourceLabels = Object.keys(sourceMap);
+      const sourceAssets = sourceLabels.map(s => sourceMap[s].asset);
+      const sourceLiabilities = sourceLabels.map(s => sourceMap[s].liability);
+      const hasSourceData = sourceAssets.some(v => v > 0) || sourceLiabilities.some(v => v > 0);
+
+      document.getElementById('sourceChartEmpty').style.display = hasSourceData ? 'none' : 'flex';
+
+      const srcCtx = document.getElementById('sourceChart').getContext('2d');
+      if (sourceChartInstance) {
+        sourceChartInstance.data.labels = sourceLabels;
+        sourceChartInstance.data.datasets[0].data = sourceAssets;
+        sourceChartInstance.data.datasets[1].data = sourceLiabilities;
+        sourceChartInstance.update();
+      } else {
+        sourceChartInstance = new Chart(srcCtx, {
+          type: 'bar',
+          data: {
+            labels: sourceLabels,
+            datasets: [
+              {
+                label: 'ทรัพย์สิน (บาท)',
+                data: sourceAssets,
+                backgroundColor: '#0d9488',
+                borderRadius: 6
+              },
+              {
+                label: 'หนี้สิน (บาท)',
+                data: sourceLiabilities,
+                backgroundColor: '#e11d48',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${ctx.dataset.label}: ${formatTHB(ctx.raw)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: value => value.toLocaleString('th-TH')
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderLedger() {
+      const container = document.getElementById('ledgerContainer');
+      const filtered = getFilteredItems();
+      const typeFilter = document.getElementById('filterType').value;
+
+      container.innerHTML = '';
+
+      CATEGORY_ORDER.forEach(catMeta => {
+        if (typeFilter !== 'ALL' && catMeta.type !== typeFilter) return;
+
+        const catItems = filtered.filter(i => i.category === catMeta.name && i.type === catMeta.type);
+        const isLiability = catMeta.type === 'LIABILITY';
+
+        // Always show Liability section when filter allows so the user sees a clear place for liabilities
+        if (catItems.length === 0 && !isLiability) return;
+
+        const catSum = catItems.reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+
+        const block = document.createElement('div');
+        block.className = 'category-block';
+
+        const header = document.createElement('div');
+        header.className = 'category-header';
+        header.innerHTML = `
+          <div class="category-header-left">
+            <span class="type-pill ${isLiability ? 'liability' : 'asset'}">${isLiability ? 'หนี้สิน' : 'ทรัพย์สิน'}</span>
+            <span class="category-name">${escapeHtml(catMeta.name)}</span>
+          </div>
+          <div class="category-total ${isLiability ? 'liability-text' : 'asset-text'}" data-cat-total="${escapeHtml(catMeta.name)}">
+            รวมหมวดนี้: ${formatTHB(catSum)}
+          </div>
+        `;
+        block.appendChild(header);
+
+        if (catItems.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'ยังไม่มีรายการหนี้สิน — สามารถเพิ่มรายการหนี้สิน (เช่น สินเชื่อบ้าน, สินเชื่อรถยนต์, เงินกู้สหกรณ์) ได้จากแถบ "+ เพิ่มรายการทรัพย์สินหรือหนี้สินใหม่" ด้านบน';
+          block.appendChild(empty);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'table-wrap';
+
+          const table = document.createElement('table');
+          table.className = 'ledger-table';
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th style="width: 28%;">รายการ</th>
+                <th style="width: 22%;">แหล่งข้อมูล / สถาบัน</th>
+                <th style="width: 26%;">หมายเหตุ / รายละเอียด</th>
+                <th class="num" style="width: 18%;">มูลค่าปัจจุบัน (บาท)</th>
+                <th style="width: 6%; text-align: center;">ลบ</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+
+          const tbody = table.querySelector('tbody');
+
+          catItems.forEach(item => {
+            const tr = document.createElement('tr');
+
+            let unitCalcHtml = '';
+            if (item.hasUnitCalc) {
+              unitCalcHtml = `
+                <div class="stock-calc-row">
+                  <input type="number" class="stock-mini-input" data-unit-id="${item.id}" placeholder="จำนวนหุ้น" value="${item.units || ''}" step="any">
+                  <span style="font-size:12px;color:var(--muted);">×</span>
+                  <input type="number" class="stock-mini-input" data-price-id="${item.id}" placeholder="ราคา/หุ้น" value="${item.unitPrice || ''}" step="any">
+                  <span style="font-size:11px;color:var(--muted);">= คำนวณอัตโนมัติ</span>
+                </div>
+              `;
+            }
+
+            tr.innerHTML = `
+              <td>
+                <div style="font-weight: 600; color: var(--ink);">${escapeHtml(item.name)}</div>
+                ${unitCalcHtml}
+              </td>
+              <td>
+                <span class="source-tag">${escapeHtml(item.source)}</span>
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="inline-note-input"
+                  data-note-id="${item.id}"
+                  value="${escapeHtml(item.note || '')}"
+                  placeholder="คลิกเพื่อเพิ่มหมายเหตุ..."
+                  aria-label="หมายเหตุสำหรับ ${escapeHtml(item.name)}"
+                >
+              </td>
+              <td class="num">
+                <div class="inline-amount-wrap">
+                  <input
+                    type="number"
+                    class="inline-amount-input"
+                    data-amount-id="${item.id}"
+                    value="${Number(item.amount) || 0}"
+                    step="any"
+                    min="0"
+                    aria-label="มูลค่าบาทของ ${escapeHtml(item.name)}"
+                  >
+                </div>
+              </td>
+              <td style="text-align: center;">
+                <button type="button" class="btn btn-danger-ghost" data-delete-id="${item.id}" title="ลบรายการนี้" aria-label="ลบ ${escapeHtml(item.name)}">✕</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          wrap.appendChild(table);
+          block.appendChild(wrap);
+        }
+
+        container.appendChild(block);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function refreshCategorySubtotalsInDOM() {
+      const filtered = getFilteredItems();
+      CATEGORY_ORDER.forEach(catMeta => {
+        const el = document.querySelector(`[data-cat-total="${CSS.escape(catMeta.name)}"]`);
+        if (el) {
+          const sum = filtered
+            .filter(i => i.category === catMeta.name && i.type === catMeta.type)
+            .reduce((acc, cur) => acc + (Number(cur.amount) || 0), 0);
+          el.textContent = `รวมหมวดนี้: ${formatTHB(sum)}`;
+        }
+      });
+    }
+
+    // Event Delegation for fast inline editing without losing cursor focus
+    document.getElementById('ledgerContainer').addEventListener('input', e => {
+      const target = e.target;
+
+      if (target.matches('[data-amount-id]')) {
+        const id = target.getAttribute('data-amount-id');
+        const found = items.find(i => i.id === id);
+        if (found) {
+          found.amount = parseFloat(target.value) || 0;
+          saveState();
+          updateKPIs();
+          refreshCategorySubtotalsInDOM();
+          updateCharts();
+        }
+      } else if (target.matches('[data-note-id]')) {
+        const id = target.getAttribute('data-note-id');
+        const found = items.find(i => i.id === id);
+        if (found) {
+          found.note = target.value;
+          saveState();
+        }
+      } else if (target.matches('[data-unit-id]') || target.matches('[data-price-id]')) {
+        const id = target.getAttribute('data-unit-id') || target.getAttribute('data-price-id');
+        const found = items.find(i => i.id === id);
+        if (found) {
+          const unitInput = document.querySelector(`[data-unit-id="${id}"]`);
+          const priceInput = document.querySelector(`[data-price-id="${id}"]`);
+          const amountInput = document.querySelector(`[data-amount-id="${id}"]`);
+          found.units = unitInput ? unitInput.value : '';
+          found.unitPrice = priceInput ? priceInput.value : '';
+          const u = parseFloat(found.units) || 0;
+          const p = parseFloat(found.unitPrice) || 0;
+          if (u > 0 && p > 0) {
+            found.amount = Math.round(u * p * 100) / 100;
+            if (amountInput) amountInput.value = found.amount;
+            saveState();
+            updateKPIs();
+            refreshCategorySubtotalsInDOM();
+            updateCharts();
+          }
+        }
+      }
+    });
+
+    // Auto-select value on focus for effortless number typing
+    document.getElementById('ledgerContainer').addEventListener('focusin', e => {
+      if (e.target.matches('.inline-amount-input')) {
+        e.target.select();
+      }
+    });
+
+    // Delete item handler
+    document.getElementById('ledgerContainer').addEventListener('click', e => {
+      const btn = e.target.closest('[data-delete-id]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-delete-id');
+      items = items.filter(i => i.id !== id);
+      saveState();
+      populateSourceFilter();
+      renderAll();
+    });
+
+    // Quick Add Form submission
+    document.getElementById('quickAddForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const type = document.getElementById('addType').value;
+      const category = document.getElementById('addCategory').value;
+      const source = document.getElementById('addSource').value.trim();
+      const name = document.getElementById('addName').value.trim();
+      const amount = parseFloat(document.getElementById('addAmount').value) || 0;
+      const note = document.getElementById('addNote').value.trim();
+
+      if (!name || !source) return;
+
+      items.push({
+        id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        category,
+        source,
+        name,
+        amount,
+        note
+      });
+
+      saveState();
+      populateSourceFilter();
+      renderAll();
+
+      document.getElementById('addName').value = '';
+      document.getElementById('addAmount').value = '';
+      document.getElementById('addNote').value = '';
+    });
+
+    // Sync Category selector when Type changes in Quick Add
+    document.getElementById('addType').addEventListener('change', e => {
+      const catSelect = document.getElementById('addCategory');
+      if (e.target.value === 'LIABILITY') {
+        catSelect.value = 'หนี้สินและสินเชื่อ';
+      } else if (catSelect.value === 'หนี้สินและสินเชื่อ') {
+        catSelect.value = 'เงินสดและเงินฝาก';
+      }
+    });
+
+    // Filter listeners
+    ['filterType', 'filterSource', 'searchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        renderAll();
+      });
+    });
+
+    // Smart Import Modal handlers
+    const importModal = document.getElementById('importModal');
+    document.getElementById('openImportModalBtn').addEventListener('click', () => {
+      document.getElementById('importFeedback').textContent = '';
+      importModal.classList.add('open');
+    });
+    document.getElementById('closeImportModalBtn').addEventListener('click', () => {
+      importModal.classList.remove('open');
+    });
+    importModal.addEventListener('click', e => {
+      if (e.target === importModal) importModal.classList.remove('open');
+    });
+
+    document.getElementById('runImportBtn').addEventListener('click', () => {
+      const raw = document.getElementById('pasteInput').value.trim();
+      if (!raw) return;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/\t|,/).map(p => p.trim());
+        if (parts.length < 2) return;
+
+        const keyword = parts[0];
+        const rawAmount = parts[1].replace(/[^0-9.-]/g, '');
+        const amount = parseFloat(rawAmount);
+        const note = parts[2] || '';
+
+        if (isNaN(amount)) return;
+
+        const kwLower = keyword.toLowerCase();
+        const match = items.find(it =>
+          it.name.toLowerCase().includes(kwLower) ||
+          it.source.toLowerCase().includes(kwLower)
+        );
+
+        if (match) {
+          match.amount = amount;
+          if (note) match.note = note;
+          updatedCount++;
+        } else {
+          const isDebt = /หนี้|กู้|สินเชื่อ|ผ่อน|บัตร/.test(keyword);
+          items.push({
+            id: 'import-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            type: isDebt ? 'LIABILITY' : 'ASSET',
+            category: isDebt ? 'หนี้สินและสินเชื่อ' : 'เงินสดและเงินฝาก',
+            source: 'นำเข้าข้อมูล',
+            name: keyword,
+            amount,
+            note: note || 'นำเข้าจากการวางข้อมูล'
+          });
+          addedCount++;
+        }
+      });
+
+      saveState();
+      populateSourceFilter();
+      renderAll();
+
+      document.getElementById('importFeedback').textContent =
+        `อัปเดตสำเร็จ ${updatedCount} รายการ และเพิ่มใหม่ ${addedCount} รายการ`;
+    });
+
+    function renderAll() {
+      renderLedger();
+      updateKPIs();
+      updateCharts();
+    }
+
+    // Initialize
+    loadState();
+    populateSourceFilter();
+    renderAll();
+  </script>
+</body>
+</html>
